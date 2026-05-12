@@ -1,0 +1,1564 @@
+<div id="app">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --navy: #1a2847;
+      --navy-deep: #0f1a30;
+      --rust: #c9491f;
+      --rust-bright: #e85d2c;
+      --beige: #f4ead5;
+      --beige-soft: #ede0c4;
+      --ink: #0a1224;
+      --gold: #d4a843;
+      --green: #4a8c5f;
+    }
+    
+    #app {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--navy-deep);
+      min-height: 100vh;
+      color: var(--beige);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .deck {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    .slide {
+      display: none;
+      min-height: 720px;
+      padding: 60px 80px;
+      animation: fadeIn 0.5s ease;
+      position: relative;
+    }
+    
+    .slide.active { display: block; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .nav {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: rgba(15, 26, 48, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 10px 20px;
+      border-radius: 100px;
+      border: 1px solid rgba(244, 234, 213, 0.15);
+      z-index: 100;
+    }
+    
+    .nav button {
+      background: var(--rust);
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .nav button:hover { background: var(--rust-bright); transform: scale(1.05); }
+    .nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+    
+    .nav .counter {
+      color: var(--beige);
+      font-size: 13px;
+      font-weight: 500;
+      min-width: 60px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .slide-label {
+      position: absolute;
+      top: 30px;
+      right: 80px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--rust);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    
+    .slide-num { display: none; }
+    
+    h1 {
+      font-family: 'Georgia', serif;
+      font-size: 56px;
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--beige);
+      margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+    
+    h2 {
+      font-family: 'Georgia', serif;
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--beige);
+      margin-bottom: 20px;
+      letter-spacing: -0.01em;
+    }
+    
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--rust-bright);
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+    
+    p { font-size: 16px; line-height: 1.6; color: rgba(244, 234, 213, 0.85); }
+    
+    .lead {
+      font-size: 20px;
+      line-height: 1.5;
+      color: var(--beige);
+      max-width: 780px;
+    }
+    
+    .accent { color: var(--rust-bright); font-weight: 600; }
+    .gold { color: var(--gold); }
+    
+    /* Slide 1 — Cover */
+    .cover {
+      flex-direction: column;
+      justify-content: center;
+      min-height: 720px;
+    }
+    
+    .slide.cover.active {
+      display: flex;
+    }
+    
+    .cover-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--rust);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 30px;
+    }
+    
+    .cover h1 {
+      font-size: 84px;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    
+    .cover-tas {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 30px;
+      padding-left: 4px;
+    }
+    
+    .cover-sub {
+      font-family: 'Georgia', serif;
+      font-style: italic;
+      font-size: 28px;
+      color: var(--beige);
+      margin-bottom: 60px;
+      max-width: 700px;
+      line-height: 1.3;
+    }
+    
+    .cover-meta {
+      display: flex;
+      gap: 60px;
+      font-size: 13px;
+      color: rgba(244, 234, 213, 0.6);
+      letter-spacing: 0.05em;
+    }
+    
+    .cover-meta strong { display: block; color: var(--beige); margin-bottom: 4px; font-size: 14px; }
+    
+    .cover-bg {
+      position: absolute;
+      top: 50%;
+      right: -100px;
+      transform: translateY(-50%);
+      width: 600px;
+      height: 600px;
+      opacity: 0.12;
+    }
+    
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      margin-top: 30px;
+    }
+    
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 30px;
+      margin-top: 30px;
+    }
+    
+    .card {
+      background: rgba(244, 234, 213, 0.04);
+      border: 1px solid rgba(244, 234, 213, 0.1);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    
+    .card-rust { border-left: 3px solid var(--rust); }
+    .card-gold { border-left: 3px solid var(--gold); }
+    .card-green { border-left: 3px solid var(--green); }
+    
+    .cybersyn-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 50px;
+      align-items: center;
+      margin-top: 30px;
+    }
+    
+    .cybersyn-quote {
+      font-family: 'Georgia', serif;
+      font-style: italic;
+      font-size: 24px;
+      line-height: 1.4;
+      color: var(--beige);
+      padding-left: 20px;
+      border-left: 3px solid var(--rust);
+      margin: 24px 0;
+    }
+    
+    .cybersyn-quote-author {
+      font-style: normal;
+      font-size: 14px;
+      color: var(--gold);
+      margin-top: 12px;
+      letter-spacing: 0.05em;
+    }
+    
+    .timeline-mini {
+      display: flex;
+      gap: 30px;
+      margin-top: 30px;
+    }
+    
+    .timeline-mini-item {
+      flex: 1;
+      padding-top: 20px;
+      border-top: 2px solid var(--rust);
+    }
+    
+    .timeline-mini-item .year {
+      font-family: 'Georgia', serif;
+      font-size: 28px;
+      color: var(--rust-bright);
+      margin-bottom: 6px;
+    }
+    
+    .timeline-mini-item .what {
+      font-size: 13px;
+      color: rgba(244, 234, 213, 0.75);
+      line-height: 1.4;
+    }
+    
+    /* Layers expanded (Slide 5) */
+    .layers-stack-expanded {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    
+    .layer-row-x {
+      display: grid;
+      grid-template-columns: 60px 1fr 140px;
+      gap: 24px;
+      align-items: start;
+      padding: 16px 24px;
+      background: rgba(244, 234, 213, 0.04);
+      border-left: 4px solid var(--rust);
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+    
+    .layer-row-x:hover {
+      background: rgba(244, 234, 213, 0.08);
+    }
+    
+    .layer-row-current {
+      border-left-color: var(--green);
+      background: rgba(74, 140, 95, 0.06);
+    }
+    
+    .layer-num {
+      font-family: 'Georgia', serif;
+      font-size: 32px;
+      color: var(--rust-bright);
+      font-weight: 400;
+      line-height: 1;
+    }
+    
+    .layer-row-current .layer-num {
+      color: var(--green);
+    }
+    
+    .layer-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .layer-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--beige);
+    }
+    
+    .layer-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    
+    .layer-promise {
+      font-size: 13px;
+      color: var(--beige);
+      line-height: 1.4;
+    }
+    
+    .layer-promise strong {
+      color: var(--rust-bright);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+    
+    .layer-resuelve {
+      font-size: 12px;
+      color: rgba(244, 234, 213, 0.7);
+      line-height: 1.4;
+    }
+    
+    .layer-resuelve strong {
+      color: var(--gold);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+    
+    .layer-status {
+      text-align: right;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 600;
+      padding-top: 4px;
+    }
+    
+    .status-now { color: var(--green); }
+    .status-next { color: var(--gold); }
+    .status-future { color: rgba(244, 234, 213, 0.4); }
+    
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    
+    .dot-now { background: var(--green); }
+    .dot-next { background: var(--gold); }
+    .dot-future { background: rgba(244, 234, 213, 0.3); }
+    
+    .brain-svg-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    
+    /* MVP — Slide 6 */
+    .mvp-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 30px;
+      margin-top: 24px;
+      align-items: start;
+    }
+    
+    .mvp-mockup {
+      background: linear-gradient(180deg, rgba(15,26,48,0.95), rgba(15,26,48,0.85));
+      border: 1px solid rgba(244,234,213,0.15);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+    
+    .mock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(244,234,213,0.1);
+    }
+    
+    .mock-title {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--rust-bright);
+      font-weight: 700;
+    }
+    
+    .mock-subtitle {
+      font-size: 10px;
+      color: rgba(244,234,213,0.5);
+      margin-top: 2px;
+    }
+    
+    .mock-live {
+      font-size: 10px;
+      color: var(--green);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+    
+    .mock-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    
+    .mock-kpi {
+      background: rgba(244,234,213,0.04);
+      padding: 12px;
+      border-radius: 4px;
+      border-left: 2px solid var(--gold);
+    }
+    
+    .mock-kpi-label {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    
+    .mock-kpi-value {
+      font-family: 'Georgia', serif;
+      font-size: 22px;
+      color: var(--beige);
+      margin-top: 4px;
+      line-height: 1;
+    }
+    
+    .mock-kpi-trend {
+      font-size: 10px;
+      color: rgba(244,234,213,0.6);
+      margin-top: 4px;
+    }
+    
+    .mock-chart-wrap {
+      background: rgba(244,234,213,0.03);
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+    
+    .mock-chart {
+      width: 100%;
+      height: 80px;
+      display: block;
+    }
+    
+    .mock-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(244,234,213,0.5);
+      letter-spacing: 0.1em;
+      padding-top: 10px;
+      border-top: 1px solid rgba(244,234,213,0.1);
+    }
+    
+    .mvp-impacts h3 {
+      font-size: 14px;
+      color: var(--gold);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    
+    .mvp-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .mvp-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(244, 234, 213, 0.08);
+      font-size: 13px;
+      color: rgba(244, 234, 213, 0.9);
+      display: flex;
+      gap: 12px;
+      align-items: start;
+      line-height: 1.45;
+    }
+    
+    .mvp-list li::before {
+      content: '→';
+      color: var(--rust-bright);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    
+    /* Roadmap */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 30px;
+      position: relative;
+    }
+    
+    .phase {
+      background: rgba(244, 234, 213, 0.04);
+      border-top: 3px solid var(--rust);
+      padding: 24px 20px;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .phase-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--rust-bright);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .phase-title {
+      font-family: 'Georgia', serif;
+      font-size: 22px;
+      color: var(--beige);
+      margin-bottom: 14px;
+    }
+    
+    .phase ul {
+      list-style: none;
+      padding: 0;
+      flex: 1;
+    }
+    
+    .phase li {
+      font-size: 12px;
+      color: rgba(244, 234, 213, 0.8);
+      padding: 4px 0;
+      padding-left: 12px;
+      position: relative;
+      line-height: 1.4;
+    }
+    
+    .phase li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 11px;
+      width: 5px;
+      height: 1px;
+      background: var(--rust);
+    }
+    
+    .phase-mvp { border-top-color: var(--green); }
+    .phase-mvp .phase-eyebrow { color: var(--green); }
+    
+    .phase-promise {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(244,234,213,0.1);
+    }
+    
+    .phase-promise-label {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    
+    .phase-promise-text {
+      font-size: 12px;
+      color: var(--beige);
+      line-height: 1.45;
+      font-family: 'Georgia', serif;
+      font-style: italic;
+    }
+    
+    /* Activation — Slide 8 */
+    .activation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+    
+    .activation-col {
+      background: rgba(244,234,213,0.04);
+      border-top: 3px solid var(--rust);
+      padding: 18px 16px;
+      border-radius: 4px;
+    }
+    
+    .activation-col h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--beige);
+      margin-bottom: 4px;
+    }
+    
+    .activation-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--rust-bright);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    
+    .activation-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .activation-list li {
+      font-size: 12px;
+      color: rgba(244,234,213,0.85);
+      padding: 5px 0;
+      padding-left: 12px;
+      position: relative;
+      line-height: 1.4;
+    }
+    
+    .activation-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 5px;
+      height: 1px;
+      background: var(--rust);
+    }
+    
+    .culture-grid {
+      display: grid;
+      grid-template-columns: 1fr 30px 1fr;
+      column-gap: 16px;
+      row-gap: 6px;
+      margin-top: 16px;
+    }
+    
+    .culture-from {
+      font-size: 13px;
+      color: rgba(244,234,213,0.65);
+      text-align: right;
+      padding: 6px 0;
+      font-style: italic;
+    }
+    
+    .culture-arrow {
+      text-align: center;
+      color: var(--rust-bright);
+      font-weight: 700;
+      padding: 6px 0;
+    }
+    
+    .culture-to {
+      font-size: 13px;
+      color: var(--beige);
+      padding: 6px 0;
+    }
+    
+    .culture-to strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+    
+    /* Team */
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+      margin-top: 40px;
+    }
+    
+    .team-card {
+      background: rgba(244, 234, 213, 0.04);
+      border: 1px solid rgba(244, 234, 213, 0.1);
+      padding: 30px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .team-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rust), var(--rust-bright));
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      font-size: 32px;
+      color: white;
+      font-weight: 600;
+    }
+    
+    .team-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--beige);
+      margin-bottom: 4px;
+    }
+    
+    .team-role {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--rust-bright);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    
+    .team-desc {
+      font-size: 13px;
+      color: rgba(244, 234, 213, 0.7);
+      line-height: 1.5;
+    }
+    
+    /* Metrics */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 30px;
+    }
+    
+    .metric {
+      background: rgba(244, 234, 213, 0.04);
+      padding: 24px 20px;
+      border-radius: 6px;
+      text-align: center;
+      border-top: 3px solid var(--rust);
+    }
+    
+    .metric-value {
+      font-family: 'Georgia', serif;
+      font-size: 44px;
+      color: var(--beige);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    
+    .metric-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--rust-bright);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    
+    .metric-desc {
+      font-size: 12px;
+      color: rgba(244, 234, 213, 0.6);
+      line-height: 1.4;
+    }
+    
+    /* Closing */
+    .close-grid {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 580px;
+      text-align: left;
+    }
+    
+    .close-quote {
+      font-family: 'Georgia', serif;
+      font-size: 42px;
+      line-height: 1.25;
+      color: var(--beige);
+      max-width: 900px;
+      margin-bottom: 40px;
+      letter-spacing: -0.01em;
+    }
+    
+    .close-quote .accent { color: var(--rust-bright); }
+    
+    .dot-bg {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: radial-gradient(rgba(244, 234, 213, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+    
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(201, 73, 31, 0.15), rgba(212, 168, 67, 0.08));
+      border: 1px solid rgba(201, 73, 31, 0.4);
+      padding: 28px;
+      border-radius: 8px;
+      margin-top: 24px;
+    }
+    
+    .highlight-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    
+    .highlight-text {
+      font-family: 'Georgia', serif;
+      font-size: 22px;
+      line-height: 1.4;
+      color: var(--beige);
+    }
+  </style>
+
+  <div class="deck">
+    
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active cover">
+      <div class="dot-bg"></div>
+      <svg class="cover-bg" viewBox="0 0 600 600">
+        <circle cx="300" cy="300" r="280" fill="none" stroke="#c9491f" stroke-width="1"/>
+        <circle cx="300" cy="300" r="220" fill="none" stroke="#c9491f" stroke-width="1"/>
+        <circle cx="300" cy="300" r="160" fill="none" stroke="#c9491f" stroke-width="1"/>
+        <circle cx="300" cy="300" r="100" fill="none" stroke="#c9491f" stroke-width="1"/>
+        <circle cx="300" cy="300" r="40" fill="#c9491f"/>
+      </svg>
+      <div class="cover-eyebrow">Proyecto institucional · TEXO 2026</div>
+      <h1>Cerebro<br/>TEXO</h1>
+      <div class="cover-tas">TAS · Texo as A Service</div>
+      <div class="cover-sub">Cómo construimos un sistema viable de decisión para el Holding TEXO.</div>
+      <div class="cover-meta">
+        <div><strong>Líder del proyecto</strong>Alejandro Rolandi</div>
+        <div><strong>Equipo</strong>Danilo Sosa · David Medina</div>
+        <div><strong>Fase actual</strong>MVP — Salud Financiera del Holding</div>
+      </div>
+    </section>
+    
+    <!-- SLIDE 2: EL PROBLEMA -->
+    <section class="slide">
+      <div class="slide-label">El problema · Diagnóstico</div>
+      <h2>El holding no tiene un sistema nervioso central.</h2>
+      <p class="lead">Tenemos agencias que ejecutan, herramientas que generan datos, planillas que reportan al final del mes. Pero no tenemos un lugar donde el holding <em class="accent">se sienta a sí mismo en tiempo real</em>.</p>
+      
+      <div class="three-col">
+        <div class="card card-rust">
+          <h3>Datos en silos</h3>
+          <p>Cada herramienta vive sola. Adlens, Tool X, facturación, posicionamiento, aprendizajes — todos generan valor por separado, ninguno conversa con el otro.</p>
+        </div>
+        <div class="card card-rust">
+          <h3>Decisiones lentas</h3>
+          <p>El directorio toma decisiones con datos de hace 30, 45, 60 días. La realidad ya cambió cuando el reporte llega.</p>
+        </div>
+        <div class="card card-rust">
+          <h3>Conocimiento atrapado</h3>
+          <p>El criterio vive en cabezas individuales. No hay una memoria operativa del holding que aprenda de sí misma.</p>
+        </div>
+      </div>
+      
+      <div class="highlight-box" style="margin-top: 40px;">
+        <div class="highlight-eyebrow">Lo que esto significa</div>
+        <div class="highlight-text">Las <span class="accent">capas de información</span> del holding actúan como islas. La inteligencia colectiva existe — pero no está conectada.</div>
+      </div>
+    </section>
+    
+    <!-- SLIDE 3: CYBERSYN -->
+    <section class="slide">
+      <div class="slide-label">La inspiración · 1971</div>
+      <h2>Esto ya se intentó hace 50 años.<br/>Y funcionó.</h2>
+      
+      <div class="cybersyn-grid">
+        <div>
+          <p class="lead">Chile, 1971. El cibernético británico <span class="accent">Stafford Beer</span> conectó las fábricas estatales del país a un centro de cómputo en Santiago. Lo llamó <span class="gold">Cybersyn</span>.</p>
+          
+          <div class="cybersyn-quote">
+            "Comunicación es control. Una organización vive cuando sus capas hablan entre sí en tiempo real."
+            <div class="cybersyn-quote-author">— Stafford Beer · Modelo de Sistema Viable (VSM)</div>
+          </div>
+          
+          <p>Con <span class="accent">4 computadoras</span> y <span class="accent">500 télex reciclados</span>, Cybersyn permitió coordinar 200 camiones durante la huelga de octubre del 72 y evitar el desabastecimiento de Santiago. Una sala con 7 sillas tomaba decisiones que hoy nos llevarían meses.</p>
+        </div>
+        
+        <div>
+          <svg viewBox="0 0 400 400" style="width: 100%; max-width: 400px;">
+            <defs>
+              <radialGradient id="opsGrad" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="#e85d2c" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#e85d2c" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="200" r="180" fill="url(#opsGrad)"/>
+            <polygon points="200,60 320,130 320,270 200,340 80,270 80,130" fill="none" stroke="#f4ead5" stroke-width="1.5" opacity="0.5"/>
+            <g fill="#c9491f">
+              <circle cx="200" cy="120" r="14"/>
+              <circle cx="280" cy="160" r="14"/>
+              <circle cx="280" cy="240" r="14"/>
+              <circle cx="200" cy="280" r="14"/>
+              <circle cx="120" cy="240" r="14"/>
+              <circle cx="120" cy="160" r="14"/>
+              <circle cx="200" cy="200" r="18" fill="#d4a843"/>
+            </g>
+            <g stroke="#f4ead5" stroke-width="0.8" opacity="0.4">
+              <line x1="200" y1="120" x2="200" y2="200"/>
+              <line x1="280" y1="160" x2="200" y2="200"/>
+              <line x1="280" y1="240" x2="200" y2="200"/>
+              <line x1="200" y1="280" x2="200" y2="200"/>
+              <line x1="120" y1="240" x2="200" y2="200"/>
+              <line x1="120" y1="160" x2="200" y2="200"/>
+            </g>
+            <text x="200" y="380" text-anchor="middle" fill="#d4a843" font-family="Georgia" font-size="13" font-style="italic">Opsroom · Santiago, 1972</text>
+          </svg>
+        </div>
+      </div>
+      
+      <div class="timeline-mini">
+        <div class="timeline-mini-item">
+          <div class="year">Cybernet</div>
+          <div class="what">Red de télex desde fábricas. Los <em>sentidos</em> del sistema.</div>
+        </div>
+        <div class="timeline-mini-item">
+          <div class="year">Cyberstride</div>
+          <div class="what">Software predictivo bayesiano. El <em>sistema nervioso</em>.</div>
+        </div>
+        <div class="timeline-mini-item">
+          <div class="year">CHECO</div>
+          <div class="what">Simulador macroeconómico. La <em>corteza cerebral</em>.</div>
+        </div>
+        <div class="timeline-mini-item">
+          <div class="year">Opsroom</div>
+          <div class="what">Sala de operaciones. El <em>centro de decisión</em>.</div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- SLIDE 4: VISIÓN / DIAGRAMA -->
+    <section class="slide">
+      <div class="slide-label">La visión · TAS</div>
+      <h2>Lo que Chile soñó con télex,<br/>TEXO lo construye con IA.</h2>
+      <p class="lead" style="margin-bottom: 20px;">No estamos haciendo un dashboard. Estamos diseñando <span class="accent">TAS — Texo as A Service</span>: un cerebro digital que integra las capas de información del holding en una sola inteligencia operativa.</p>
+      
+      <div class="brain-svg-wrap">
+        <svg viewBox="0 0 900 400" style="width: 100%; max-width: 900px;">
+          <defs>
+            <linearGradient id="brainGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#c9491f"/>
+              <stop offset="100%" stop-color="#d4a843"/>
+            </linearGradient>
+          </defs>
+          
+          <g>
+            <text x="100" y="30" fill="#d4a843" font-size="11" font-family="Inter" font-weight="600" letter-spacing="2">CAPAS DE INFORMACIÓN</text>
+            <g font-family="Inter" font-size="13" fill="#f4ead5">
+              <rect x="20" y="50" width="200" height="46" rx="4" fill="rgba(244,234,213,0.06)" stroke="#c9491f" stroke-width="1"/>
+              <text x="120" y="72" text-anchor="middle" font-weight="600">01 · Redes y Cultura</text>
+              <text x="120" y="88" text-anchor="middle" font-size="11" opacity="0.7">Organización · Benchmark</text>
+              
+              <rect x="20" y="115" width="200" height="46" rx="4" fill="rgba(244,234,213,0.06)" stroke="#c9491f" stroke-width="1"/>
+              <text x="120" y="137" text-anchor="middle" font-weight="600">02 · AdLens · Macro</text>
+              <text x="120" y="153" text-anchor="middle" font-size="11" opacity="0.7">Mercado · Segmentación</text>
+              
+              <rect x="20" y="180" width="200" height="46" rx="4" fill="rgba(244,234,213,0.06)" stroke="#c9491f" stroke-width="1"/>
+              <text x="120" y="202" text-anchor="middle" font-weight="600">03 · Tool X · Micro</text>
+              <text x="120" y="218" text-anchor="middle" font-size="11" opacity="0.7">Performance · Inversión</text>
+              
+              <rect x="20" y="245" width="200" height="46" rx="4" fill="rgba(244,234,213,0.06)" stroke="#c9491f" stroke-width="1"/>
+              <text x="120" y="267" text-anchor="middle" font-weight="600">04 · Facturación TEXO</text>
+              <text x="120" y="283" text-anchor="middle" font-size="11" opacity="0.7">Posicionamiento · Salud</text>
+              
+              <rect x="20" y="310" width="200" height="46" rx="4" fill="rgba(244,234,213,0.06)" stroke="#c9491f" stroke-width="1"/>
+              <text x="120" y="332" text-anchor="middle" font-weight="600">05 · Aprendizajes</text>
+              <text x="120" y="348" text-anchor="middle" font-size="11" opacity="0.7">Mejores prácticas · Memoria</text>
+            </g>
+          </g>
+          
+          <g stroke="#c9491f" stroke-width="1" fill="none" opacity="0.5">
+            <path d="M 220,73 Q 320,73 380,170"/>
+            <path d="M 220,138 Q 320,138 380,185"/>
+            <path d="M 220,203 L 380,200"/>
+            <path d="M 220,268 Q 320,268 380,215"/>
+            <path d="M 220,333 Q 320,333 380,230"/>
+          </g>
+          
+          <g transform="translate(480,200)">
+            <circle r="120" fill="rgba(201,73,31,0.08)" stroke="#c9491f" stroke-width="1"/>
+            <circle r="90" fill="rgba(201,73,31,0.12)" stroke="#c9491f" stroke-width="1" stroke-dasharray="3,3"/>
+            <circle r="58" fill="url(#brainGrad)" opacity="0.9"/>
+            <text y="-8" text-anchor="middle" fill="#fff" font-family="Georgia" font-size="22" font-weight="600">TAS</text>
+            <text y="14" text-anchor="middle" fill="#fff" font-family="Inter" font-size="10" font-weight="600" letter-spacing="2">CEREBRO TEXO</text>
+            <text y="-100" text-anchor="middle" fill="#d4a843" font-size="11" font-family="Inter" font-weight="600" letter-spacing="2">CAPA COGNITIVA · IA LOCAL</text>
+          </g>
+          
+          <g stroke="#d4a843" stroke-width="1" fill="none" opacity="0.6">
+            <path d="M 600,160 L 700,90"/>
+            <path d="M 600,185 L 700,160"/>
+            <path d="M 600,210 L 700,225"/>
+            <path d="M 600,240 L 700,290"/>
+            <path d="M 600,260 L 700,355"/>
+          </g>
+          
+          <g>
+            <text x="780" y="30" fill="#d4a843" font-size="11" font-family="Inter" font-weight="600" letter-spacing="2">DECISIÓN</text>
+            <g font-family="Inter" font-size="13" fill="#f4ead5">
+              <rect x="710" y="60" width="170" height="38" rx="4" fill="rgba(212,168,67,0.08)" stroke="#d4a843" stroke-width="1"/>
+              <text x="795" y="84" text-anchor="middle">Salud financiera</text>
+              
+              <rect x="710" y="135" width="170" height="38" rx="4" fill="rgba(212,168,67,0.08)" stroke="#d4a843" stroke-width="1"/>
+              <text x="795" y="159" text-anchor="middle">Alertas algedónicas</text>
+              
+              <rect x="710" y="200" width="170" height="38" rx="4" fill="rgba(212,168,67,0.08)" stroke="#d4a843" stroke-width="1"/>
+              <text x="795" y="224" text-anchor="middle">Chat con datos</text>
+              
+              <rect x="710" y="265" width="170" height="38" rx="4" fill="rgba(212,168,67,0.08)" stroke="#d4a843" stroke-width="1"/>
+              <text x="795" y="289" text-anchor="middle">Cruces dinámicos</text>
+              
+              <rect x="710" y="330" width="170" height="38" rx="4" fill="rgba(212,168,67,0.08)" stroke="#d4a843" stroke-width="1"/>
+              <text x="795" y="354" text-anchor="middle">Opsroom ejecutivo</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+    
+    <!-- SLIDE 5: LAS 5 CAPAS (AMPLIADA) -->
+    <section class="slide">
+      <div class="slide-label">Arquitectura · Las 5 capas de información</div>
+      <h2>Cada capa, una promesa de valor.</h2>
+      <p class="lead">TAS no las reemplaza — las conecta, las cruza y las explica. Cada una resuelve un problema concreto del holding y todas juntas componen el cerebro.</p>
+      
+      <div class="layers-stack-expanded">
+        
+        <div class="layer-row-x">
+          <div class="layer-num">01</div>
+          <div class="layer-body">
+            <div class="layer-title">Redes y Cultura Organizacional <span class="layer-sub">· Sistema interno</span></div>
+            <div class="layer-promise"><strong>Promesa</strong>hacer visible cómo trabaja TEXO consigo mismo.</div>
+            <div class="layer-resuelve"><strong>Resuelve</strong>cuellos de botella entre agencias, benchmark contra holdings globales (Publicis, Dentsu, WPP, Omnicom), captura de buenas prácticas internas.</div>
+          </div>
+          <div class="layer-status status-next"><span class="status-dot dot-next"></span>Fase 1</div>
+        </div>
+        
+        <div class="layer-row-x">
+          <div class="layer-num">02</div>
+          <div class="layer-body">
+            <div class="layer-title">AdLens — Macro Mercado <span class="layer-sub">· Datos macro</span></div>
+            <div class="layer-promise"><strong>Promesa</strong>ver el mercado publicitario paraguayo en tiempo cercano.</div>
+            <div class="layer-resuelve"><strong>Resuelve</strong>posicionamiento sectorial, decisiones de inversión propia, anticipación de movimientos de la competencia, segmentación por madurez (K-means, PCA).</div>
+          </div>
+          <div class="layer-status status-next"><span class="status-dot dot-next"></span>Fase 1</div>
+        </div>
+        
+        <div class="layer-row-x">
+          <div class="layer-num">03</div>
+          <div class="layer-body">
+            <div class="layer-title">Tool X — Micro Mercado <span class="layer-sub">· Datos micro</span></div>
+            <div class="layer-promise"><strong>Promesa</strong>entender el comportamiento real de los anunciantes.</div>
+            <div class="layer-resuelve"><strong>Resuelve</strong>performance de campañas, optimización de inversión digital, lectura de competencia en tiempo cercano, identificación de oportunidades de upsell.</div>
+          </div>
+          <div class="layer-status status-next"><span class="status-dot dot-next"></span>Fase 1</div>
+        </div>
+        
+        <div class="layer-row-x layer-row-current">
+          <div class="layer-num">04</div>
+          <div class="layer-body">
+            <div class="layer-title">Facturación y Posicionamiento TEXO <span class="layer-sub">· Salud económica</span></div>
+            <div class="layer-promise"><strong>Promesa</strong>salud financiera del holding en tiempo real.</div>
+            <div class="layer-resuelve"><strong>Resuelve</strong>cierre mensual sin demora, comparación entre agencias, decisiones de asignación de recursos basadas en datos vivos, detección temprana de caídas de margen.</div>
+          </div>
+          <div class="layer-status status-now"><span class="status-dot dot-now"></span>MVP en curso</div>
+        </div>
+        
+        <div class="layer-row-x">
+          <div class="layer-num">05</div>
+          <div class="layer-body">
+            <div class="layer-title">Aprendizajes y Mejores Prácticas <span class="layer-sub">· Memoria viva</span></div>
+            <div class="layer-promise"><strong>Promesa</strong>la inteligencia que el holding acumula sobre sí mismo.</div>
+            <div class="layer-resuelve"><strong>Resuelve</strong>replicar éxitos cross-agencia, evitar errores repetidos, escalar know-how, documentar lecciones para nuevos equipos, fundar criterio común.</div>
+          </div>
+          <div class="layer-status status-future"><span class="status-dot dot-future"></span>Fase 2</div>
+        </div>
+        
+      </div>
+    </section>
+    
+    <!-- SLIDE 6: MVP (CON PROTAGONISMO) -->
+    <section class="slide">
+      <div class="slide-label">Fase 0 · El MVP que prueba el sistema</div>
+      <h2>El primer cerebro que late.</h2>
+      <p class="lead">Antes de hablar de cinco capas, queremos demostrar que <span class="accent">UNA</span> funciona. Si la Capa 04 vive, el resto del sistema es replicación.</p>
+      
+      <div class="mvp-hero">
+        <!-- Mockup del dashboard -->
+        <div class="mvp-mockup">
+          <div class="mock-header">
+            <div>
+              <div class="mock-title">SALUD FINANCIERA DEL HOLDING</div>
+              <div class="mock-subtitle">TEXO · Vista ejecutiva · Datos vivos</div>
+            </div>
+            <div class="mock-live">● EN VIVO</div>
+          </div>
+          
+          <div class="mock-kpis">
+            <div class="mock-kpi">
+              <div class="mock-kpi-label">Margen consolidado</div>
+              <div class="mock-kpi-value">+25%</div>
+              <div class="mock-kpi-trend">▲ +3pp vs Q anterior</div>
+            </div>
+            <div class="mock-kpi">
+              <div class="mock-kpi-label">Ingresos del mes</div>
+              <div class="mock-kpi-value">USD 1.8M</div>
+              <div class="mock-kpi-trend">▲ +12% YoY</div>
+            </div>
+            <div class="mock-kpi">
+              <div class="mock-kpi-label">Mejor agencia</div>
+              <div class="mock-kpi-value">Brick</div>
+              <div class="mock-kpi-trend">Margen 31%</div>
+            </div>
+          </div>
+          
+          <div class="mock-chart-wrap">
+            <svg viewBox="0 0 500 100" class="mock-chart">
+              <polyline points="0,80 50,75 100,60 150,55 200,40 250,45 300,30 350,35 400,25 450,20 500,15" 
+                        fill="none" stroke="#e85d2c" stroke-width="2"/>
+              <polyline points="0,80 50,75 100,60 150,55 200,40 250,45 300,30 350,35 400,25 450,20 500,15 500,100 0,100" 
+                        fill="rgba(232,93,44,0.12)" stroke="none"/>
+              <text x="0" y="98" font-size="9" fill="rgba(244,234,213,0.5)">Ene</text>
+              <text x="500" y="98" font-size="9" fill="rgba(244,234,213,0.5)" text-anchor="end">Oct</text>
+            </svg>
+          </div>
+          
+          <div class="mock-footer">
+            <span>Brick</span><span>Nasta</span><span>Lupe</span><span>OMD</span><span>Roger</span>
+          </div>
+        </div>
+        
+        <div class="mvp-impacts">
+          <h3>Lo que vas a poder hacer el día 1</h3>
+          <ul class="mvp-list">
+            <li>Abrir TAS un lunes a las 9 AM y ver el margen actual del holding sin pedirle el reporte a nadie.</li>
+            <li>Comparar la rentabilidad de cada agencia en tiempo cercano, no a 45 días vista.</li>
+            <li>Detectar caídas de margen <em>antes</em> del cierre contable, no después.</li>
+            <li>Preguntarle a TAS "qué pasó con Brick este mes" y obtener una explicación con datos.</li>
+            <li>Anticipar decisiones de re-asignación de recursos entre agencias cuando todavía se puede actuar.</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="highlight-box" style="margin-top: 20px;">
+        <div class="highlight-eyebrow">Por qué este es el MVP correcto</div>
+        <div class="highlight-text" style="font-size: 18px;">El cierre financiero es la decisión <span class="accent">más cara y más lenta</span> del directorio hoy. Si TAS la resuelve, el directorio tiene la prueba de concepto que justifica las otras cuatro capas. Es el <em class="gold">primer télex conectado</em> de nuestra Cybersyn.</div>
+      </div>
+    </section>
+    
+    <!-- SLIDE 7: ROADMAP (CON TIEMPOS Y PROMESAS) -->
+    <section class="slide">
+      <div class="slide-label">Roadmap · Entregas progresivas</div>
+      <h2>Construcción por fases, decisión por evidencia.</h2>
+      <p class="lead">Cada fase tiene una duración estimada y produce una promesa de valor concreta. La línea de tiempo es indicativa: cada cierre habilita la siguiente, no calendariza la próxima.</p>
+      
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; margin-bottom: 4px;">
+        <div style="display: flex; flex-direction: column; align-items: center;">
+          <div style="background: linear-gradient(135deg, #4a8c5f, #6cb87f); color: white; padding: 7px 18px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.18em; white-space: nowrap; box-shadow: 0 4px 14px rgba(74,140,95,0.5);">● ESTAMOS AQUÍ</div>
+          <div style="width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #4a8c5f; margin-top: 2px;"></div>
+        </div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      
+      <div class="roadmap" style="margin-top: 0;">
+        <div class="phase phase-mvp" style="box-shadow: 0 0 0 2px rgba(74,140,95,0.35);">
+          <div class="phase-eyebrow">Fase 0 · ~90 días</div>
+          <div class="phase-title">Fundamento</div>
+          <ul>
+            <li>Arquitectura TAS</li>
+            <li>MVP Capa 04 (Facturación)</li>
+            <li>IA local on-prem</li>
+            <li>Gobierno del dato</li>
+          </ul>
+          <div class="phase-promise">
+            <div class="phase-promise-label">VAS A PODER</div>
+            <div class="phase-promise-text">Ver la salud financiera del holding en tiempo cercano, sin esperar el cierre contable.</div>
+          </div>
+        </div>
+        
+        <div class="phase">
+          <div class="phase-eyebrow">Fase 1 · +60 días</div>
+          <div class="phase-title">Sentidos</div>
+          <ul>
+            <li>Capa 02 — AdLens (Macro)</li>
+            <li>Capa 03 — Tool X (Micro)</li>
+            <li>Capa 01 — Cultura interna</li>
+            <li>Cruce de las 4 capas</li>
+          </ul>
+          <div class="phase-promise">
+            <div class="phase-promise-label">VAS A PODER</div>
+            <div class="phase-promise-text">Cruzar la inversión del mercado paraguayo con nuestro share de revenue. Saber si TEXO gana o pierde participación.</div>
+          </div>
+        </div>
+        
+        <div class="phase">
+          <div class="phase-eyebrow">Fase 2 · +90 días</div>
+          <div class="phase-title">Cognición</div>
+          <ul>
+            <li>Capa 05 — Aprendizajes</li>
+            <li>Chat conversacional con datos</li>
+            <li>Cruces dinámicos sin código</li>
+            <li>Predicciones por agencia</li>
+          </ul>
+          <div class="phase-promise">
+            <div class="phase-promise-label">VAS A PODER</div>
+            <div class="phase-promise-text">Preguntarle a TAS "qué agencia tuvo mejor performance y por qué", y obtener respuesta con datos cruzados.</div>
+          </div>
+        </div>
+        
+        <div class="phase">
+          <div class="phase-eyebrow">Fase 3 · +60 días</div>
+          <div class="phase-title">Opsroom</div>
+          <ul>
+            <li>Sala ejecutiva integrada</li>
+            <li>Señales algedónicas</li>
+            <li>Workflow de decisión</li>
+            <li>TAS escalable a clientes</li>
+          </ul>
+          <div class="phase-promise">
+            <div class="phase-promise-label">VAS A PODER</div>
+            <div class="phase-promise-text">Vender TAS como producto a clientes del holding. Tigo, Itaú o cualquier marca grande con su dashboard impulsado por nosotros.</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="highlight-box" style="margin-top: 30px;">
+        <div class="highlight-eyebrow">El final del roadmap</div>
+        <div class="highlight-text" style="font-size: 18px;">Al cierre de las cuatro fases (~10 meses), TAS deja de ser una herramienta interna y se vuelve un <span class="accent">producto que TEXO puede vender</span>. La transformación interna se convierte en oferta de mercado y abre una nueva línea de ingreso de alto margen.</div>
+      </div>
+    </section>
+    
+    <!-- SLIDE 8: ACTIVACIÓN CON LAS AGENCIAS (NUEVA) -->
+    <section class="slide">
+      <div class="slide-label">Activación · El rol de las agencias</div>
+      <h2>TAS no se construye desde TI.<br/>Se construye <em>con</em> las agencias.</h2>
+      <p class="lead">Un cerebro necesita que cada órgano colabore. Cada fase requiere que las agencias adopten nuevas prácticas, registros y formas de compartir su inteligencia. Sin ellas, no hay sistema.</p>
+      
+      <div class="activation-grid">
+        <div class="activation-col">
+          <h3>Fase 0 — MVP</h3>
+          <div class="activation-eyebrow">Lo que pedimos</div>
+          <ul class="activation-list">
+            <li>Centralización contable en Odoo (en curso, coordinado por David)</li>
+            <li>Validación de estructura de cuentas por dirección financiera de cada agencia</li>
+            <li>Acceso a datos históricos para baseline</li>
+          </ul>
+        </div>
+        
+        <div class="activation-col">
+          <h3>Fase 1 — Sentidos</h3>
+          <div class="activation-eyebrow">Lo que pedimos</div>
+          <ul class="activation-list">
+            <li>Champion TAS designado por agencia</li>
+            <li>Registro de campañas en formato unificado</li>
+            <li>Compartir datos de inversión y performance</li>
+            <li>Reuniones de calibración mensual</li>
+          </ul>
+        </div>
+        
+        <div class="activation-col">
+          <h3>Fase 2 — Cognición</h3>
+          <div class="activation-eyebrow">Lo que pedimos</div>
+          <ul class="activation-list">
+            <li>Documentar aprendizajes y casos de éxito</li>
+            <li>Etiquetar buenas y malas prácticas</li>
+            <li>Participación en checkpoints de fase</li>
+            <li>Validación de cruces inter-agencia</li>
+          </ul>
+        </div>
+        
+        <div class="activation-col">
+          <h3>Fase 3 — Opsroom</h3>
+          <div class="activation-eyebrow">Lo que pedimos</div>
+          <ul class="activation-list">
+            <li>Adopción del Opsroom como herramienta diaria</li>
+            <li>Operar con señales algedónicas activas</li>
+            <li>Documentar decisiones y resultados</li>
+            <li>Iteración del producto cara al cliente externo</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="card" style="margin-top: 28px; border-left: 3px solid var(--gold);">
+        <h3 style="color: var(--gold);">El cambio cultural que viene con TAS</h3>
+        <p style="font-size: 14px; margin-bottom: 6px;">Más allá de lo técnico, TAS instala una forma distinta de operar el holding. Estos son los cuatro desplazamientos culturales que esperamos activar:</p>
+        <div class="culture-grid">
+          <div class="culture-from">De <em>"mi agencia"</em></div>
+          <div class="culture-arrow">→</div>
+          <div class="culture-to">A <strong>"el holding"</strong></div>
+          
+          <div class="culture-from">De <em>reporte de fin de mes</em></div>
+          <div class="culture-arrow">→</div>
+          <div class="culture-to">A <strong>datos vivos</strong></div>
+          
+          <div class="culture-from">De <em>criterio individual</em></div>
+          <div class="culture-arrow">→</div>
+          <div class="culture-to">A <strong>memoria operativa común</strong></div>
+          
+          <div class="culture-from">De <em>competencia interna</em></div>
+          <div class="culture-arrow">→</div>
+          <div class="culture-to">A <strong>inteligencia compartida</strong></div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- SLIDE 9: EQUIPO + GOBERNANZA -->
+    <section class="slide">
+      <div class="slide-label">El equipo · Cultura del hacer</div>
+      <h2>Tres roles, una lógica:<br/>aprender haciendo.</h2>
+      <p class="lead">TAS no se contrata afuera. Se construye adentro, con el talento de TEXO, formando capacidades que quedan en casa.</p>
+      
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">AR</div>
+          <div class="team-name">Alejandro Rolandi</div>
+          <div class="team-role">Arquitecto del Sistema</div>
+          <div class="team-desc">Líder del proyecto. Visión, diseño de capas, integración estratégica con el negocio. Gerencia de TI del holding.</div>
+        </div>
+        
+        <div class="team-card">
+          <div class="team-avatar">DS</div>
+          <div class="team-name">Danilo Sosa</div>
+          <div class="team-role">Constructor</div>
+          <div class="team-desc">Analista programador. Desarrollo de la app, modelado técnico, integración de datos. Aprendiz que se forma haciendo.</div>
+        </div>
+        
+        <div class="team-card">
+          <div class="team-avatar">DM</div>
+          <div class="team-name">David Medina</div>
+          <div class="team-role">Validador</div>
+          <div class="team-desc">Director Contable. Lectura financiera del dato, sentido común de negocio, validación de los KPIs del MVP.</div>
+        </div>
+      </div>
+      
+      <div class="card" style="margin-top: 40px; border-left: 3px solid var(--gold);">
+        <h3 style="color: var(--gold);">Por qué este equipo y no una consultora externa</h3>
+        <p>Una consultora deja un Power BI bonito y se va. Un equipo interno deja <span class="accent">capacidad instalada</span>. El know-how de TAS queda en TEXO. La próxima iteración no necesita pedir presupuesto a nadie. Eso es Design-Led aplicado al talento.</p>
+      </div>
+      
+      <div style="margin-top: 30px; display: grid; grid-template-columns: 240px 1fr 1fr; gap: 20px; align-items: stretch;">
+        <div style="display: flex; flex-direction: column; justify-content: center;">
+          <div style="font-size: 11px; letter-spacing: 0.2em; color: var(--rust); text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Gobernanza del proyecto</div>
+          <div style="font-family: 'Georgia', serif; font-size: 22px; color: var(--beige); line-height: 1.2;">Cómo le hacemos seguimiento</div>
+        </div>
+        <div class="card" style="border-left: 3px solid var(--rust);">
+          <h3>Módulo Odoo Projects</h3>
+          <p style="font-size: 13px;">Sistema oficial de gestión de proyectos del holding. Tareas, hitos, dependencias y carga horaria. La fuente única de verdad sobre el estado de avance.</p>
+        </div>
+        <div class="card" style="border-left: 3px solid var(--rust);">
+          <h3>Planilla — metodología Synkrat</h3>
+          <p style="font-size: 13px;">Living document del proyecto. Checkpoints por fase, aprendizajes documentados, decisiones registradas. Cultura del hacer aplicada a la gestión.</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- SLIDE 10: KPIs -->
+    <section class="slide">
+      <div class="slide-label">Lo que medimos</div>
+      <h2>Cómo sabremos que TAS funciona.</h2>
+      <p class="lead">Indicadores en tres niveles. Si todos suben, escalamos. Si alguno se traba, ajustamos antes de seguir.</p>
+      
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Operativo</div>
+          <div class="metric-value">−45<span style="font-size: 24px;">d</span></div>
+          <div class="metric-desc">Días de delay del reporte financiero del holding (de 45 a tiempo real)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Operativo</div>
+          <div class="metric-value">−70%</div>
+          <div class="metric-desc">Tiempo de armado de reportes ejecutivos cross-agencia</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Adopción</div>
+          <div class="metric-value">5/5</div>
+          <div class="metric-desc">Capas de información integradas al cierre de Fase 2</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Capacidad</div>
+          <div class="metric-value">100%</div>
+          <div class="metric-desc">De los datos sensibles procesados en infraestructura local TEXO</div>
+        </div>
+      </div>
+      
+      <h3 style="margin-top: 50px; color: var(--gold); font-size: 14px;">INDICADORES DE NEGOCIO · 12 MESES</h3>
+      <div class="three-col" style="margin-top: 16px;">
+        <div class="card card-gold">
+          <h3>Decisión más rápida</h3>
+          <p>El directorio tiene la salud del holding al día, no a fin de mes. Las decisiones de re-asignación de recursos se toman cuando duelen, no cuando ya pasó.</p>
+        </div>
+        <div class="card card-gold">
+          <h3>Producto vendible</h3>
+          <p>Al final de la Fase 3, TAS es ofertable a clientes del holding como servicio diferencial. Nueva línea de ingreso de alto margen.</p>
+        </div>
+        <div class="card card-gold">
+          <h3>Posicionamiento de marca</h3>
+          <p>TEXO se posiciona como el holding publicitario más sofisticado de la región. Atrae talento, retiene clientes, gana licitaciones.</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- SLIDE 11: CIERRE -->
+    <section class="slide">
+      <div class="dot-bg"></div>
+      <div class="close-grid">
+        <div class="slide-label" style="position: relative; top: auto; right: auto; margin-bottom: 40px;">El llamado a la acción</div>
+        
+        <div class="close-quote">
+          En 1971, Chile construyó un cerebro con <span class="accent">4 computadoras</span> y <span class="accent">500 télex viejos</span>.<br/><br/>
+          Hoy nosotros tenemos <span class="accent">IA local</span>, <span class="accent">Odoo</span>, <span class="accent">datos en la nube</span> y un equipo <span class="accent">propio</span>.<br/><br/>
+          La pregunta no es <em>si podemos</em>. Es <em class="gold">cuándo arrancamos.</em>
+        </div>
+        
+        <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 40px; padding: 18px 0;">
+          <div style="font-family: 'Georgia', serif; font-style: italic; font-size: 22px; color: var(--gold);">→ Activemos TAS.</div>
+          <span style="font-size: 13px; color: rgba(244,234,213,0.5); letter-spacing: 0.08em;">Propuesta institucional · TEXO 2026</span>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; padding-top: 40px; border-top: 1px solid rgba(244,234,213,0.15);">
+          <div>
+            <div style="font-size: 11px; letter-spacing: 0.2em; color: var(--rust); text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">El proyecto</div>
+            <div style="font-size: 15px; color: var(--beige);">TAS — Texo as A Service</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; letter-spacing: 0.2em; color: var(--rust); text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">El concepto</div>
+            <div style="font-size: 15px; color: var(--beige);">Cerebro TEXO · Sistema viable de decisión</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; letter-spacing: 0.2em; color: var(--rust); text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">El próximo paso</div>
+            <div style="font-size: 15px; color: var(--beige);">Demo MVP · Capa 04 — Salud financiera</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+  </div>
+  
+  <div class="nav">
+    <button id="prev">‹</button>
+    <span class="counter" id="counter">1 / 11</span>
+    <button id="next">›</button>
+  </div>
+  
+  <script>
+    (function init() {
+      // Favicon SVG nativo (anillos concéntricos como la portada)
+      const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#0f1a30"/><circle cx="50" cy="50" r="38" fill="none" stroke="#c9491f" stroke-width="3"/><circle cx="50" cy="50" r="26" fill="none" stroke="#c9491f" stroke-width="3"/><circle cx="50" cy="50" r="14" fill="none" stroke="#c9491f" stroke-width="3"/><circle cx="50" cy="50" r="6" fill="#c9491f"/></svg>';
+      const fav = document.createElement('link');
+      fav.rel = 'icon';
+      fav.type = 'image/svg+xml';
+      fav.href = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+      document.head.appendChild(fav);
+      
+      // Title del tab
+      document.title = 'TAS · Cerebro TEXO';
+      
+      const slides = document.querySelectorAll('.slide');
+      const counter = document.getElementById('counter');
+      const prevBtn = document.getElementById('prev');
+      const nextBtn = document.getElementById('next');
+      
+      if (!slides.length || !prevBtn || !nextBtn) return;
+      
+      function getCurrent() {
+        for (let i = 0; i < slides.length; i++) {
+          if (slides[i].classList.contains('active')) return i;
+        }
+        return 0;
+      }
+      
+      function updateUI() {
+        const idx = getCurrent();
+        if (counter) counter.textContent = (idx + 1) + ' / ' + slides.length;
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx === slides.length - 1;
+      }
+      
+      function show(i) {
+        if (i < 0 || i >= slides.length) return;
+        slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+        updateUI();
+        window.scrollTo(0, 0);
+      }
+      
+      prevBtn.onclick = function() { show(getCurrent() - 1); };
+      nextBtn.onclick = function() { show(getCurrent() + 1); };
+      
+      document.onkeydown = function(e) {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          show(getCurrent() + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          show(getCurrent() - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          show(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          show(slides.length - 1);
+        }
+      };
+      
+      const observer = new MutationObserver(updateUI);
+      slides.forEach(s => observer.observe(s, { attributes: true, attributeFilter: ['class'] }));
+      
+      const initialIdx = getCurrent();
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === initialIdx));
+      updateUI();
+    })();
+  </script>
+</div>
